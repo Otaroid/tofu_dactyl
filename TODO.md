@@ -1,6 +1,6 @@
 # TODO: wireless version
 
-Status (2026-12-15): designed and checked in OpenSCAD only. Nothing has been printed, wired, compiled or flashed.
+Status (2026-12-15): designed and checked in OpenSCAD only, with every bought part and wire modelled (`wireless/tofu_internals.scad`, `sh check_internals.sh`: all clear). The firmware builds in GitHub Actions. Nothing has been printed, wired or flashed.
 
 ## Decisions
 
@@ -22,8 +22,11 @@ Status (2026-12-15): designed and checked in OpenSCAD only. Nothing has been pri
 - [ ] **Controller fit:** the tray pocket is 18.03 × 33.07 mm, open at the USB end, and was made for the RP2040 board. A 33.3 mm nice!nano overhangs the open end by about 0.2 mm, and the wall is 0.67 mm further back, so it should fit. Check that the USB-C plug seats fully in the case hole. The clone's outline is from the listing photo only.
 - [ ] **Switch:** the dimensions are typical for SS12D00G4: body 8.6 × 4 mm, knob 4 mm. Measure yours. If the knob doesn't stick out, or the body doesn't fit the cradle, change `sw_len`, `sw_thick` and `sw_clear` in `wireless/tofu_wireless.scad`. A switch with a longer knob (6 mm) also works.
 - [ ] **nice!view:** the glass outline is about 31.8 × 13.4 mm and the active area about 25.3 × 10.7 mm, which fits in the unchanged 29.6 × 12.6 mm window. Where the glass sits on the 36 × 14 PCB has not been measured, and the pocket is shifted 1 mm toward the inner side to clear a case boss. Check that the whole active area shows through the window; if not, change `nv_dx`.
-- [ ] **Battery:** check that the cell (up to 43 × 20 × 6 mm) and its lead fit under the back rows once the matrix wiring and the 12-pin connector are in. The model shows 13 mm or more between the bottom plate and the switch plate there, but the wires are not modelled.
-- [ ] **Firmware:** never compiled. Run the GitHub Actions build and fix any devicetree or Kconfig errors. Check that every key reports the right code, using a key tester.
+- [ ] **Battery and wiring room:** the model fits the cell (43 × 20 × 6 mm), its JST plug, the 2 × 6 matrix connector and every lead, on one route each. The parts are blocks at typical sizes. Check with your real connector and wire thickness, especially under the middle of the keywell, where the sockets hang to about 7 mm above the bottom plate.
+- [ ] **Header pin D1:** the model puts the first left-row pin (USB end) 0.6 mm into the back wall with a Dupont housing on. Solder that wire directly to the pin, or check with a housing in place.
+- [ ] **Keycaps:** Choc-size caps (17.5 × 16.5 mm) clear in the model. MX-spaced 18 × 18 mm caps touch at their top edges where the columns curve. T3 takes a 1.25u cap.
+- [x] **Firmware build:** green in GitHub Actions on the fork (ZMK v0.3; the warnings left are harmless).
+- [ ] **Firmware on the board:** never flashed. Check that every key reports the right code, using a key tester.
 - [ ] **Matrix and diode direction:** the firmware assumes col2row (diode band towards the row). If you wire it the other way, change `diode-direction`.
 - [ ] **Encoder direction:** if a knob turns the wrong way, swap the A and B pins in `tofu_dactyl.dtsi`, or swap the keys in `sensor-bindings`.
 - [ ] **Bluetooth range and battery life:** test before painting the case, because metallic paint can shorten range. If range is poor, swap the brass standoff near the antenna end for a nylon one.

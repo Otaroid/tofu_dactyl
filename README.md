@@ -428,7 +428,7 @@ I went with 4 total pcs of generic laptop stand feet you can find in amazon/alie
 ## Wireless build (ZMK)
 
 > [!Warning]
-> Nothing in this section has been printed or built yet. The parts were checked against the original STLs in OpenSCAD with dummy controller, switch, battery and display blocks, and the firmware has not been compiled or flashed. Measure your parts first. [TODO.md](TODO.md) lists what is unverified.
+> Nothing in this section has been printed or built yet. The parts were checked in OpenSCAD against the original STLs, with every bought part and wire modelled as a block at typical sizes ([fit check](#fit-check-the-whole-half-modelled)). The firmware builds in GitHub Actions but has not been flashed. Measure your parts first. [TODO.md](TODO.md) lists what is unverified.
 
 Each half gets its own nRF52840 controller and battery. The **left half is the central**: it pairs with the computer, and the right half talks to it over Bluetooth. With the left half plugged in by USB, ZMK also types over USB.
 
@@ -487,6 +487,46 @@ The matrix wiring from [section f](#f-wiring-the-columns-and-rows-with-a-detacha
 > Never short the battery leads. Solder one wire at a time with the battery unplugged.
 >
 > Check the JST plug's polarity before connecting. B+ / B− are not reverse-protected.
+
+### Fit check: the whole half modelled
+
+<img width="600" alt="left half, internals without the case" src="doc%20images/w_inside_iso.png" />
+
+<img width="600" alt="left half, what sits on the floor" src="doc%20images/w_floor_iso.png" />
+
+<img width="600" alt="section through the middle column" src="doc%20images/w_inside_section.png" />
+
+`wireless/tofu_internals.scad` models everything inside the left half, placed on the printed parts:
+- 28 Choc v1 switches, each with a hot-swap socket, a diode and a keycap
+- the column and row wires
+- the EC11 encoder with its knob
+- the nice!nano with right-angle headers and Dupont housings
+- the 2 × 6 Dupont matrix connector
+- the battery, JST plug, slide switch and nice!view
+- the leads between all of these
+
+The switch and encoder positions are read off the switch-plate STL by `wireless/tools/key_poses.py`. The right half is an exact mirror of the left, so it isn't modelled separately.
+
+**Running the checks:**
+- `sh check_internals.sh` runs 29 intersection checks (parts against the case, the plate, each other and the leads). Every one comes out empty, or as faces touching (under 1 mm³ in all).
+- `sh render_internals.sh` redraws the pictures.
+
+What the check changed, or what you need to know when building:
+- **Keycaps:** use Choc-size caps (about 17.5 × 16.5 mm). They clear each other and the case, released and pressed.
+  - The big thumb key T3 is **1.25u**: its hole is 21.7 mm from T2's.
+  - MX-spaced 18 × 18 mm caps hit each other at their top edges where the columns curve (box shapes, released). Rounded real caps may just clear; try one column first.
+- **Header pin D1 (left row, first pin at the USB end):** a Dupont housing on this pin hits the back wall by 0.6 mm, because the wall is thicker left of the tray. Solder the nice!view CS wire straight to this pin, trimmed to about 4 mm.
+- **Where the wires go** (see the second picture):
+  - Under the middle of the keywell, the sockets hang to about 7 mm above the bottom plate. The case's standoff bosses stop 6 mm above it.
+  - So the leads from the keys drop straight down, run along the floor in front of the battery, and go into the matrix connector. The connector lies flat behind the keywell, left of the tray.
+  - The JST plug lies on the floor between the connector and the tray.
+  - The battery + lead runs under the tray, which stands about 3 mm off the floor on its bosses, and comes up beside the switch.
+  - The bundles to the controller cross above the tray at about 12 mm.
+- **Encoder:** the plate's underside dips 0.2 mm at the front of the encoder hole, so the encoder body sits 0.2 mm lower. Tightening the nut takes this up.
+
+**Limits:**
+- Bought parts are blocks at typical datasheet sizes.
+- Each wire has one route, and yours will differ. Wires aren't checked against each other, since they bend.
 
 ### Firmware
 

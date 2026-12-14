@@ -133,7 +133,7 @@ if (part == "assembly") {
 module battery() translate([bat_c[0] - bat[0]/2, bat_c[1] - bat[1]/2, 2]) cube(bat);
 // nice!nano v2 / clone: 33.3 x 18 PCB on the holder floor, USB end at the back; mid-mount USB-C 3.2 tall.
 module controller() {
-    translate([339.45 - 9, -34.42 - 33.3 + 0.25, holder_floor]) cube([18, 33.3, 1.2]);
+    translate([339.45 - 8.9, -34.42 - 33.3 + 0.25, holder_floor]) cube([17.8, 33.3, 1.2]);   // 0.7 in wide
     translate([339.45 - 4.5, -34.42 + 0.25 - 7.5, holder_floor]) cube([9, 7.5, 3.2]);
 }
 module switch_body() translate([trrs_hole[0] - sw_len/2, wall_in_y - 3.6, trrs_hole[1] - sw_thick/2]) cube([sw_len, 3.6, sw_thick]);
