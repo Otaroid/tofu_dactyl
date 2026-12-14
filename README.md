@@ -34,7 +34,7 @@ Meant to be used with palm rests, but a no palm-rest version is included. Compat
 - MCU tray: the TRRS cradle is replaced by a cradle for an SS12D00G4 slide switch (power switch). Its knob comes out through the old TRRS hole, so the **case is reused as is**.
 - Bottom plates (all three variants): low walls to locate a 602040 LiPo.
 - Switch plates (both variants): pocket under the display window for a nice!view.
-- New: ZMK firmware config in `firmware/zmk-config/` (shield `tofu_dactyl`, pinned to ZMK v0.3) and a GitHub Actions build.
+- New: ZMK firmware config in `config/` and `build.yaml` at the repo root (the layout ZMK's GitHub build expects) (shield `tofu_dactyl`, pinned to ZMK v0.3) and a GitHub Actions build.
 - STLs in `Tofu Dactyl v2 case model files/stl-models-wireless/`. The STEP and DXF files are still the wired v2.
 
 </details>
@@ -490,13 +490,13 @@ The matrix wiring from [section f](#f-wiring-the-columns-and-rows-with-a-detacha
 
 ### Firmware
 
-The ZMK config is in `firmware/zmk-config/`. It holds the shield `tofu_dactyl_left` / `tofu_dactyl_right`, a QWERTY keymap like the Sofle's with LOWER / RAISE / ADJUST layers, and the encoders: volume on the left, page up/down on the right. It's pinned to ZMK v0.3, the last release that uses the `nice_nano_v2` board name.
+The ZMK config is in `config/` (with `build.yaml` at the repo root). It holds the shield `tofu_dactyl_left` / `tofu_dactyl_right`, a QWERTY keymap like the Sofle's with LOWER / RAISE / ADJUST layers, and the encoders: volume on the left, page up/down on the right. It's pinned to ZMK v0.3, the last release that uses the `nice_nano_v2` board name.
 
 **Build in GitHub Actions (no local toolchain):**
 1. Push your fork. `.github/workflows/build.yml` builds on every push.
 2. Download the `firmware` artifact from the run. It holds `tofu_dactyl_left nice_view_adapter nice_view-nice_nano_v2-zmk.uf2`, the right-half file and `settings_reset-nice_nano_v2-zmk.uf2`.
 
-**Without a nice!view:** remove `nice_view_adapter nice_view` from the two shield lines in `firmware/zmk-config/build.yaml`. Also remove `CONFIG_ZMK_DISPLAY=y` from `tofu_dactyl.conf`.
+**Without a nice!view:** remove `nice_view_adapter nice_view` from the two shield lines in `build.yaml`. Also remove `CONFIG_ZMK_DISPLAY=y` from `config/tofu_dactyl.conf`.
 
 **Flash each half:**
 1. Plug the half in by USB-C.

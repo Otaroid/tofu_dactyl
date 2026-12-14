@@ -1,10 +1,8 @@
-# Builds the ZMK firmware in firmware/zmk-config on every push; the UF2 files are in the run's "firmware" artifact.
+# Builds the ZMK firmware (build.yaml + config/ at the repo root) on every push;
+# the UF2 files are in the run's "firmware" artifact.
 name: Build ZMK firmware
 on: [push, pull_request, workflow_dispatch]
 
 jobs:
   build:
     uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@v0.3
-    with:
-      build_matrix_path: firmware/zmk-config/build.yaml
-      config_path: firmware/zmk-config/config
