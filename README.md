@@ -21,11 +21,26 @@ Meant to be used with palm rests, but a no palm-rest version is included. Compat
 > [!Note]
 > Not compatible with standard MX switches. Any tall MX keycaps will collide with each other due to the curved nature of the switch plate.
 
+> [!Tip]
+> **Wireless version:** this fork adds a Bluetooth build with ZMK, a nice!nano v2 (or a compatible nRF52840 Pro Micro clone) and a LiPo battery in each half, with no TRRS cable. Three parts are reprinted; the case is unchanged. See [Wireless build (ZMK)](#wireless-build-zmk). Open items are in [TODO.md](TODO.md).
+
 
 #### Changelog: 
 
 <details>
-<summary>12/3/2026: v2 finished (latest)</summary>
+<summary>12/15/2026: wireless remix (fork, untested)</summary>
+
+- New: `Tofu Dactyl v2 case model files/wireless/tofu_wireless.scad`, an OpenSCAD remix of the published STLs (the Fusion 360 source isn't public).
+- MCU tray: the TRRS cradle is replaced by a cradle for an SS12D00G4 slide switch (power switch). Its knob comes out through the old TRRS hole, so the **case is reused as is**.
+- Bottom plates (all three variants): low walls to locate a 602040 LiPo.
+- Switch plates (both variants): pocket under the display window for a nice!view.
+- New: ZMK firmware config in `firmware/zmk-config/` (shield `tofu_dactyl`, pinned to ZMK v0.3) and a GitHub Actions build.
+- STLs in `Tofu Dactyl v2 case model files/stl-models-wireless/`. The STEP and DXF files are still the wired v2.
+
+</details>
+
+<details>
+<summary>12/3/2026: v2 finished</summary>
 
 - Separated switch plate from case body for easier handwiring and doing two-tone case colors
 - Added separate accent strips
@@ -65,6 +80,22 @@ Meant to be used with palm rests, but a no palm-rest version is included. Compat
 </details>
 
 <details>
+<summary><b>Wireless version: what changes 📋</b></summary>
+
+Replaces the RP2040 boards, TRRS jacks and TRRS cable above. Everything else (switches, sockets, diodes, wiring, standoffs) stays the same.
+
+| Component | Quantity | Notes / Specifications |
+| :--- | :--- | :--- |
+| **nice!nano v2** or a compatible nRF52840 Pro Micro clone | 2 pcs | Pro Micro footprint with a **mid-mount** USB-C (the board is ~3.2 mm thick), so it sits in the same tray and lines up with the case's USB-C hole. Clones sold as "nice!nano 2.0 compatible" (pins labelled 006, 008, 017 … and B+/B− pads next to the USB-C) use the same firmware. |
+| **602040 LiPo battery** | 2 pcs | 3.7 V, about 6 × 20 × 40 mm, ~400–500 mAh, with a protection board. The pocket takes up to 43 mm long including that board. |
+| **SS12D00G4 slide switch** (SPDT, 2.54 mm pins, 4 mm knob) | 2 pcs | Power switch, in the old TRRS hole. |
+| **JST-PH 2.0 plug + socket pairs** | 2 pairs | Optional: lets you unplug the battery when the bottom plate comes off. Check the battery's polarity with a meter; cheap batteries are wired both ways round. |
+| **nice!view** | 2 pcs | Optional, replaces the 0.91″ OLED (an OLED cuts ZMK battery life from weeks to days). 36 × 14 × 2.9 mm. |
+| **Female pin header, 5 pins**, or short wires | 2 pcs | For the nice!view. |
+
+</details>
+
+<details>
 <summary><b>[Optional] oled displays & rotary encoders 📋</b></summary>
 
 | Component | Quantity | Notes / Specifications |
@@ -82,7 +113,7 @@ Meant to be used with palm rests, but a no palm-rest version is included. Compat
 | :--- | :--- | :--- |
 | **Case & switch plate** | 1 pair | Left + right, 3D printed |
 | **Bottom plate** | 1 pair | Left + right, either 3D printed using the provided STL files or acrylic sheet cut using DXF file |
-| **MCU & TRRS trays** | 1 pair | Left + right, 3D printed |
+| **MCU & TRRS trays** | 1 pair | Left + right, 3D printed. Wireless version: `stl-models-wireless/…mcu and power switch holder.stl` instead. |
 | **Split palm rests** | 1 pair | Left + right, 3D printed or can use 3rd party like wood rests, faux leather etc., as long as similar dimensions with case. |
 
 </details>
@@ -394,6 +425,95 @@ I reckon most 3rd party tenting feet could work, as long as there's enough suppo
  
 I went with 4 total pcs of generic laptop stand feet you can find in amazon/aliex. 2 on each side.
 
+## Wireless build (ZMK)
+
+> [!Warning]
+> Nothing in this section has been printed or built yet. The parts were checked against the original STLs in OpenSCAD with dummy controller, switch, battery and display blocks, and the firmware has not been compiled or flashed. Measure your parts first. [TODO.md](TODO.md) lists what is unverified.
+
+Each half gets its own nRF52840 controller and battery. The **left half is the central**: it pairs with the computer, and the right half talks to it over Bluetooth. With the left half plugged in by USB, ZMK also types over USB.
+
+### What to print
+
+The **case, palm rests, accent strips and OLED cover are unchanged**: use the original files. Reprint these from `Tofu Dactyl v2 case model files/stl-models-wireless/`:
+
+| Part | File (left and right) | What changed |
+| :--- | :--- | :--- |
+| MCU tray | `…_mcu and power switch holder.stl` | The TRRS cradle is replaced by a cradle for the slide switch. The controller pocket is unchanged (18.0 × 33.1 mm, open at the USB end). |
+| Bottom plate | `…_Bottom plate, 2mm thick, with {no / 6.5cm / 8.0cm} palmrest, battery.stl` | 3 mm walls locate the battery behind the keywell, left of the back-centre standoff (right of it on the right half). There's a gap at one corner for the lead. |
+| Switch plate | `…_Switch plate, {with / no} encoder, nice!view.stl` | Pocket under the display window for the 36 × 14 mm nice!view. A 1.2 mm ledge is kept under the cover, and the window itself is unchanged. Only needed with a nice!view. |
+
+To change a size (battery, switch, clearances), edit the numbers at the top of `wireless/tofu_wireless.scad` and run `sh export.sh` in that folder. The `check_*` parts in the same file are the fit checks: each must render empty.
+
+### Where things go
+
+<img width="400" alt="wireless layout, left half" src="doc%20images/w_wireless_layout_left.png" />
+
+Left half from above, switch plate removed: battery (blue) in its pocket, controller (purple) and switch (red) on the reprinted tray (orange). The USB-C and the switch knob face the back wall.
+
+- **Controller:** goes in the same place as before. Glue it to the tray components up, with the USB-C at the back wall. The radio antenna is at the end away from the USB-C.
+- **Power switch:** sits in the new cradle, body against the back wall, knob through the old TRRS hole. The wall is 1.75 mm thick there and the hole is 5.6 mm, so the 4 mm knob sticks out about 2 mm and slides inside the round hole. Hot-glue it like the TRRS jack.
+- **Battery:** goes in the pocket on the bottom plate, held with double-sided foam tape. It sits under the back rows, where the switch plate is 13 mm or more above it.
+- **Antenna clearance:** keep metal away from the controller's far end.
+  - Don't use brass or aluminium accent strips on the back edge of that half. Styrene or printed strips are fine.
+  - Metallic paint (like the satin chrome on the original build) can shorten Bluetooth range. Test the range before painting, or leave the corner over the controller unpainted.
+  - If range is poor, swap the brass M2 standoff at the tray's front screw for a nylon one.
+
+### Wiring
+
+The matrix wiring from [section f](#f-wiring-the-columns-and-rows-with-a-detachable-matrix) stays the same: 6 columns and 5 rows per half, diodes with the black band towards the row wire. Only the controller-side pins change. **Both halves use the same pins.**
+
+| Signal | Pin (Pro Micro name) | nRF52840 / clone label |
+| :--- | :--- | :--- |
+| Row 0 (number row) … row 4 (thumb row) | D4, D5, D6, D7, D8 | 022, 024, 100, 011, 104 |
+| Column 0 (outer, encoder side) … column 5 (inner) | D21, D20, D19, D18, D15, D14 | 031, 029, 002, 115, 113, 111 |
+| Encoder A / B (C to GND) | D0 / D9 | 008 / 106 |
+| nice!view CS / MOSI(DAT) / SCK(CLK) | D1 / D2 / D3 | 006 / 017 / 020 |
+| nice!view VCC / GND | VCC / GND | VCC / GND |
+
+**Matrix positions.**
+- Rows 0–3 take columns 0–5. Row 0 / column 0 is empty, because the encoder sits there.
+- Row 4 holds:
+  - column 2: the extra key under column 2
+  - column 3: the extra key under column 3
+  - column 4: thumb key T1
+  - column 5: thumb key T2
+  - column 1: the big innermost thumb key T3
+- Row 4 / column 0 is spare.
+- The right half is wired the same way: its column 0 is its outer column.
+
+**Power:** battery + → switch middle pin → one outer switch pin → **B+**. Battery − → **B−**. The nice!nano charges from USB-C (about 100 mA) only while the switch is ON.
+
+> [!Caution]
+> Never short the battery leads. Solder one wire at a time with the battery unplugged.
+>
+> Check the JST plug's polarity before connecting. B+ / B− are not reverse-protected.
+
+### Firmware
+
+The ZMK config is in `firmware/zmk-config/`. It holds the shield `tofu_dactyl_left` / `tofu_dactyl_right`, a QWERTY keymap like the Sofle's with LOWER / RAISE / ADJUST layers, and the encoders: volume on the left, page up/down on the right. It's pinned to ZMK v0.3, the last release that uses the `nice_nano_v2` board name.
+
+**Build in GitHub Actions (no local toolchain):**
+1. Push your fork. `.github/workflows/build.yml` builds on every push.
+2. Download the `firmware` artifact from the run. It holds `tofu_dactyl_left nice_view_adapter nice_view-nice_nano_v2-zmk.uf2`, the right-half file and `settings_reset-nice_nano_v2-zmk.uf2`.
+
+**Without a nice!view:** remove `nice_view_adapter nice_view` from the two shield lines in `firmware/zmk-config/build.yaml`. Also remove `CONFIG_ZMK_DISPLAY=y` from `tofu_dactyl.conf`.
+
+**Flash each half:**
+1. Plug the half in by USB-C.
+2. Double-tap RST to GND (tweezers on the RST and GND pins). A USB drive appears (`NICENANO` on a genuine board).
+3. Copy that half's `.uf2` onto it.
+4. Flash the left half first, then the right.
+5. If the halves don't find each other, flash `settings_reset` to both, then the firmware again.
+
+Once flashed, **ADJUST** (hold LOWER + RAISE) has:
+- Bluetooth profiles 0–4 on the number row
+- `BT_CLR`
+- USB/BLE output toggle
+- `&bootloader`
+- `&sys_reset`
+
+With those on the keymap, the board needs no reset hole.
+
 ## VIAL firmware (WIP)
 I *might share my uf2 files and source code if i get the time to clean it up. But for context I pretty much based my handwiring matrix and rp2040 vial firmware on the [Sofle](https://github.com/josefadamcik/SofleKeyboard) keyboard’s firmware. 
 
@@ -403,6 +523,8 @@ The Sofle has a very similar 4x6 layout and thumb cluster + encoders and oleds, 
 12/2026: This is more of a personal project, so I have no plans to make other variants for now (like a switch plate with a trackball/pad, use of flexi-pcbs, a wireless version with battery, or other layouts besides 4x6 etc). 
 
 But feel free to edit the models to your use case in the meantime. There’s some extra space inside the case even after completing the build. 
+
+(Fork note: the wireless version with battery now exists as a remix, see [Wireless build (ZMK)](#wireless-build-zmk).)
 
 
 ## License

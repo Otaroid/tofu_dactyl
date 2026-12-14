@@ -1,0 +1,5 @@
+config SHIELD_TOFU_DACTYL_LEFT
+    def_bool $(shields_list_contains,tofu_dactyl_left)
+
+config SHIELD_TOFU_DACTYL_RIGHT
+    def_bool $(shields_list_contains,tofu_dactyl_right)

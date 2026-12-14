@@ -1,0 +1,13 @@
+file_format: "1"
+id: tofu_dactyl
+name: Tofu Dactyl
+type: shield
+url: https://github.com/yanos626/tofu_dactyl
+requires: [pro_micro]
+features:
+  - keys
+  - encoder
+  - display
+siblings:
+  - tofu_dactyl_left
+  - tofu_dactyl_right

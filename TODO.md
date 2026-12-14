@@ -1,0 +1,37 @@
+# TODO: wireless version
+
+Status (2026-12-15): designed and checked in OpenSCAD only. Nothing has been printed, wired, compiled or flashed.
+
+## Decisions
+
+| Topic | Choice |
+| :--- | :--- |
+| Controller | nice!nano v2, or a compatible nRF52840 Pro Micro clone with a mid-mount USB-C (pins labelled 006, 008, 017 …). Both use the ZMK `nice_nano_v2` board. |
+| Topology | Split, left half central, no dongle. A dongle can be added later in firmware only. |
+| Battery | 602040 LiPo per half, in a pocket on the bottom plate, joined by a JST-PH 2.0 plug. |
+| Display | nice!view instead of the 0.91″ OLED. |
+| Encoders | Kept (EC11). |
+| Power switch | SS12D00G4 slide switch in the old TRRS hole. The case is unchanged. |
+| Wired option | None: no TRRS. USB-C is kept for charging, flashing and typing over USB. |
+| Reset | No hole. `&bootloader` and `&sys_reset` are on the ADJUST layer. |
+| Firmware | ZMK v0.3, built by GitHub Actions. |
+| Design files | OpenSCAD remix of the published STLs. The STEP and DXF files stay wired v2. |
+
+## Unverified: check before or while building
+
+- [ ] **Controller fit:** the tray pocket is 18.03 × 33.07 mm, open at the USB end, and was made for the RP2040 board. A 33.3 mm nice!nano overhangs the open end by about 0.2 mm, and the wall is 0.67 mm further back, so it should fit. Check that the USB-C plug seats fully in the case hole. The clone's outline is from the listing photo only.
+- [ ] **Switch:** the dimensions are typical for SS12D00G4: body 8.6 × 4 mm, knob 4 mm. Measure yours. If the knob doesn't stick out, or the body doesn't fit the cradle, change `sw_len`, `sw_thick` and `sw_clear` in `wireless/tofu_wireless.scad`. A switch with a longer knob (6 mm) also works.
+- [ ] **nice!view:** the glass outline is about 31.8 × 13.4 mm and the active area about 25.3 × 10.7 mm, which fits in the unchanged 29.6 × 12.6 mm window. Where the glass sits on the 36 × 14 PCB has not been measured, and the pocket is shifted 1 mm toward the inner side to clear a case boss. Check that the whole active area shows through the window; if not, change `nv_dx`.
+- [ ] **Battery:** check that the cell (up to 43 × 20 × 6 mm) and its lead fit under the back rows once the matrix wiring and the 12-pin connector are in. The model shows 13 mm or more between the bottom plate and the switch plate there, but the wires are not modelled.
+- [ ] **Firmware:** never compiled. Run the GitHub Actions build and fix any devicetree or Kconfig errors. Check that every key reports the right code, using a key tester.
+- [ ] **Matrix and diode direction:** the firmware assumes col2row (diode band towards the row). If you wire it the other way, change `diode-direction`.
+- [ ] **Encoder direction:** if a knob turns the wrong way, swap the A and B pins in `tofu_dactyl.dtsi`, or swap the keys in `sensor-bindings`.
+- [ ] **Bluetooth range and battery life:** test before painting the case, because metallic paint can shorten range. If range is poor, swap the brass standoff near the antenna end for a nylon one.
+- [ ] **Clone boards:** confirm the board shows a UF2 drive after a double-tap on RST. A board without a bootloader needs an SWD flash first.
+
+## Open
+
+- [ ] Print the reprinted parts in PETG and test the fit. Print the tray first, since it's the smallest.
+- [ ] Optional: a rectangular slot in the case for the switch knob instead of the round hole (needs a case reprint).
+- [ ] Optional: a dongle build (a third nRF52840) for longer battery life on both halves.
+- [ ] Optional: update the STEP file. This needs the Fusion 360 source or a mesh-to-STEP conversion.
