@@ -428,7 +428,7 @@ I went with 4 total pcs of generic laptop stand feet you can find in amazon/alie
 ## Wireless build (ZMK)
 
 > [!Warning]
-> Nothing in this section has been printed or built yet. The parts were checked in OpenSCAD against the original STLs, with every bought part and wire modelled as a block at typical sizes ([fit check](#fit-check-the-whole-half-modelled)). The firmware builds in GitHub Actions but has not been flashed. Measure your parts first. [TODO.md](TODO.md) lists what is unverified.
+> Nothing in this section has been printed or built yet. The parts were checked in OpenSCAD against the original STLs, with every bought part and wire modelled as a block at typical sizes ([fit check](#fit-check-both-halves-modelled)). The firmware builds in GitHub Actions but has not been flashed. Measure your parts first. [TODO.md](TODO.md) lists what is unverified.
 
 Each half gets its own nRF52840 controller and battery. The **left half is the central**: it pairs with the computer, and the right half talks to it over Bluetooth. With the left half plugged in by USB, ZMK also types over USB.
 
@@ -452,6 +452,7 @@ Left half from above, switch plate removed: battery (blue) in its pocket, contro
 
 - **Controller:** goes in the same place as before. Glue it to the tray components up, with the USB-C at the back wall. The radio antenna is at the end away from the USB-C.
 - **Power switch:** sits in the new cradle, body against the back wall, knob through the old TRRS hole. The wall is 1.75 mm thick there and the hole is 5.6 mm, so the 4 mm knob sticks out about 2 mm and slides inside the round hole. Hot-glue it like the TRRS jack.
+- **nice!view:** power it up and hold it in the window before you glue it. The firmware draws a landscape screen, and only one way round is upright.
 - **Battery:** goes in the pocket on the bottom plate, held with double-sided foam tape. It sits under the back rows, where the switch plate is 13 mm or more above it.
 - **Antenna clearance:** keep metal away from the controller's far end.
   - Don't use brass or aluminium accent strips on the back edge of that half. Styrene or printed strips are fine.
@@ -469,6 +470,8 @@ The matrix wiring from [section f](#f-wiring-the-columns-and-rows-with-a-detacha
 | Encoder A / B (C to GND) | D0 / D9 | 008 / 106 |
 | nice!view CS / MOSI(DAT) / SCK(CLK) | D1 / D2 / D3 | 006 / 017 / 020 |
 | nice!view VCC / GND | VCC / GND | VCC / GND |
+
+The two halves differ in which of these pins can take a header and a Dupont plug: see [fit check](#fit-check-both-halves-modelled).
 
 **Matrix positions.**
 - Rows 0–3 take columns 0–5. Row 0 / column 0 is empty, because the encoder sits there.
@@ -488,45 +491,49 @@ The matrix wiring from [section f](#f-wiring-the-columns-and-rows-with-a-detacha
 >
 > Check the JST plug's polarity before connecting. B+ / B− are not reverse-protected.
 
-### Fit check: the whole half modelled
+### Fit check: both halves modelled
 
 <img width="600" alt="left half, internals without the case" src="doc%20images/w_inside_iso.png" />
 
+Left half, what sits on the floor:
+
 <img width="600" alt="left half, what sits on the floor" src="doc%20images/w_floor_iso.png" />
 
-<img width="600" alt="section through the middle column" src="doc%20images/w_inside_section.png" />
+Right half, what sits on the floor:
 
-`wireless/tofu_internals.scad` models everything inside the left half, placed on the printed parts:
-- 28 Choc v1 switches, each with a hot-swap socket, a diode and a keycap
-- the column and row wires
-- the EC11 encoder with its knob
-- the nice!nano with right-angle headers and Dupont housings
-- the 2 × 6 Dupont matrix connector
-- the battery, JST plug, slide switch and nice!view
-- the leads between all of these
+<img width="600" alt="right half, what sits on the floor" src="doc%20images/w_floor_right.png" />
 
-The switch and encoder positions are read off the switch-plate STL by `wireless/tools/key_poses.py`. The right half is an exact mirror of the left, so it isn't modelled separately.
+<img width="600" alt="section through the third column" src="doc%20images/w_inside_section.png" />
 
-**Running the checks:**
-- `sh check_internals.sh` runs 29 intersection checks (parts against the case, the plate, each other and the leads). Every one comes out empty, or as faces touching (under 1 mm³ in all).
+`wireless/tofu_internals.scad` models what goes inside each half: 28 Choc v1 switches with sockets, diodes and keycaps, the matrix wires, the EC11 encoder and knob, the nice!nano with its headers and Dupont housings, the 2 × 6 connector, battery, JST plug, slide switch, nice!view, and one route for every lead. Switch and encoder positions are read off the switch-plate STL by `wireless/tools/key_poses.py`.
+
+The printed parts of the right half are mirror images, but **the bought parts are not**, so the two halves are wired differently at the controller. The model checks each half on its own (`half="left"` or `"right"`).
+
+- `sh check_internals.sh` runs 49 intersection checks. Each comes out empty, or as faces touching (under 1 mm³ in all).
 - `sh render_internals.sh` redraws the pictures.
 
-What the check changed, or what you need to know when building:
-- **Keycaps:** use Choc-size caps (about 17.5 × 16.5 mm). They clear each other and the case, released and pressed.
-  - The big thumb key T3 is **1.25u**: its hole is 21.7 mm from T2's.
-  - MX-spaced 18 × 18 mm caps hit each other at their top edges where the columns curve (box shapes, released). Rounded real caps may just clear; try one column first.
-- **Header pin D1 (left row, first pin at the USB end):** a Dupont housing on this pin hits the back wall by 0.6 mm, because the wall is thicker left of the tray. Solder the nice!view CS wire straight to this pin, trimmed to about 4 mm.
-- **Where the wires go** (see the second picture):
-  - Under the middle of the keywell, the sockets hang to about 7 mm above the bottom plate. The case's standoff bosses stop 6 mm above it.
-  - So the leads from the keys drop straight down, run along the floor in front of the battery, and go into the matrix connector. The connector lies flat behind the keywell, left of the tray.
-  - The JST plug lies on the floor between the connector and the tray.
-  - The battery + lead runs under the tray, which stands about 3 mm off the floor on its bosses, and comes up beside the switch.
-  - The bundles to the controller cross above the tray at about 12 mm.
-- **Encoder:** the plate's underside dips 0.2 mm at the front of the encoder hole, so the encoder body sits 0.2 mm lower. Tightening the nut takes this up.
+What to know when building:
+- **Pins without a Dupont housing:** solder these wires straight into the board, with no header pin there.
 
-**Limits:**
-- Bought parts are blocks at typical datasheet sizes.
-- Each wire has one route, and yours will differ. Wires aren't checked against each other, since they bend.
+  | Half | Pins | Why |
+  | :--- | :--- | :--- |
+  | Left | D1 | The housing hits the back wall by about 0.6 mm. |
+  | Right | D1 and D0 | The housings hit the power switch and its pins. |
+
+  On the right half, also use the **second** GND pin of that row (next to D2), not the first.
+- **Switches:** mount them with the pins and sockets towards the **front** (the user), as in the photo in section f. The other way round, the back row's sockets hit the plate's rim.
+- **Big thumb key T3:** test-fit its switch and socket first. The model shows a corner of the socket up to about 1 mm into the sloping plate, but the pose of that hole is the least certain one.
+- **Outer column:** a block on the side wall sits next to rows 1 and 2.
+  - Left half: bend the column wire inwards there.
+  - Right half: point row 2's diode to the front.
+- **Keycaps:** Choc-size caps (about 17.5 × 16.5 mm) clear each other and the case, released and pressed. T3 is **1.25u**. MX-spaced 18 × 18 mm caps, drawn as plain boxes, hit each other at the top edges where the columns curve.
+- **Room for wires:** under the deepest key there are only about 3.5 mm between the wiring and the bottom plate.
+  - Lay the leads flat there, and don't stack the matrix connector or JST plug under it.
+  - Cut the leads to about 10 cm. The 15–20 cm ones from the wired build leave loops that now have to share the space with the battery.
+- **Putting the tray in:** from above, **before the switch plate goes in**. The case's screw bosses block it from below. Lower it about 20 mm in front of its spot, stop about 1.5 mm above its seat, slide it back so the switch knob goes into the round hole, then let it down.
+- **Encoder:** the body sits about 0.2 mm below the plate, whose underside dips at the front of the hole. The nut takes this up.
+
+**Limits:** bought parts are simple shapes at typical sizes, wires have one route each and aren't checked against each other, and T3's socket is left out of the socket check.
 
 ### Firmware
 
@@ -536,7 +543,7 @@ The ZMK config is in `config/` (with `build.yaml` at the repo root). It holds th
 1. Push your fork. `.github/workflows/build.yml` builds on every push.
 2. Download the `firmware` artifact from the run. It holds `tofu_dactyl_left nice_view_adapter nice_view-nice_nano_v2-zmk.uf2`, the right-half file and `settings_reset-nice_nano_v2-zmk.uf2`.
 
-**Without a nice!view:** remove `nice_view_adapter nice_view` from the two shield lines in `build.yaml`. Also remove `CONFIG_ZMK_DISPLAY=y` from `config/tofu_dactyl.conf`.
+**Without a nice!view:** remove `nice_view_adapter nice_view` from the two shield lines in `build.yaml`. Also remove the four nice!view lines (`CONFIG_ZMK_DISPLAY…` and the two `…MONTSERRAT_26` ones) from `config/tofu_dactyl.conf`.
 
 **Flash each half:**
 1. Plug the half in by USB-C.

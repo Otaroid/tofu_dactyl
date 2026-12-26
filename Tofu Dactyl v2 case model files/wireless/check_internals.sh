@@ -2,15 +2,16 @@
 # Fit checks for the fully modelled left half (tofu_internals.scad) and the printed-part checks
 # (tofu_wireless.scad). Each check is an intersection that must be EMPTY; an overlap prints its
 # bounding box so you can find it. Run from this folder: sh check_internals.sh [name-filter]
+# The internals are checked for both halves: bought parts are not mirrored, so the halves differ.
 cd "$(dirname "$0")"
 TMP=$(mktemp -d)
-fail=0
-run() {  # file part
-    out=$(openscad -o "$TMP/c.stl" -D "part=\"$2\"" "$1" 2>&1)
-    if echo "$out" | grep -q "top level object is empty"; then echo "ok    $2"
-    elif echo "$out" | grep -q "^ERROR"; then echo "ERROR $2: $(echo "$out" | grep '^ERROR' | head -1)"; fail=1
+run() {  # file part half
+    set -- "$1" "$2" "$3" "$TMP/$2-$3.stl"; name="$3 $2"
+    out=$(openscad -o "$4" -D "part=\"$2\"" -D "half=\"$3\"" "$1" 2>&1)
+    if echo "$out" | grep -q "top level object is empty"; then echo "ok    $name"
+    elif echo "$out" | grep -q -E "^(ERROR|WARNING)"; then echo "ERROR $name: $(echo "$out" | grep -E '^(ERROR|WARNING)' | head -1)"
     else
-        bb=$(python3 -I - "$TMP/c.stl" <<'PY'
+        bb=$(python3 -I - "$4" <<'PY'
 import sys, struct, re
 d = open(sys.argv[1], 'rb').read()
 if d[:5] == b'solid':
@@ -26,15 +27,20 @@ vol = abs(sum(a[0]*(b[1]*c[2]-b[2]*c[1]) - a[1]*(b[0]*c[2]-b[2]*c[0]) + a[2]*(b[
 print(('TOUCH ' if vol < 1.0 else 'HIT ') + '%.2f mm3, bbox x %.1f..%.1f  y %.1f..%.1f  z %.1f..%.1f' % (vol, lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]))
 PY
 )
-        case "$bb" in TOUCH*) echo "touch $2 (no real overlap): ${bb#TOUCH }";; *) echo "HIT   $2: ${bb#HIT }"; fail=1;; esac
+        case "$bb" in TOUCH*) echo "touch $name (no real overlap): ${bb#TOUCH }";; *) echo "HIT   $name: ${bb#HIT }";; esac
     fi
 }
-# a typo'd or undefined variable silently moves a part to the origin: treat any warning as a failure
-w=$(openscad -o "$TMP/a.stl" -D 'part="all"' tofu_internals.scad 2>&1 | grep -i "warning" | sort -u)
-[ -n "$w" ] && { echo "WARN  tofu_internals.scad:"; echo "$w"; fail=1; }
-for p in $(grep -o 'part == "check_[a-z_]*"' tofu_wireless.scad | cut -d'"' -f2); do
-    case "$p" in *$1*) run tofu_wireless.scad "$p";; esac; done
-for p in $(grep -o 'part == "check_[a-z_]*"' tofu_internals.scad | cut -d'"' -f2); do
-    case "$p" in *$1*) run tofu_internals.scad "$p";; esac; done
+# (a warning counts as a failure: an undefined variable silently moves a part to the origin)
+parts() { grep -o 'part == "check_[a-z_]*"' "$1" | cut -d'"' -f2 | grep -- "$2"; }
+N=0
+job() { run "$@" > "$TMP/$N.txt" 2>&1 & N=$((N + 1)); [ $((N % 8)) = 0 ] && wait; }   # 8 at a time
+for p in $(parts tofu_wireless.scad "$1"); do job tofu_wireless.scad "$p" both; done
+for h in left right; do for p in $(parts tofu_internals.scad "$1"); do job tofu_internals.scad "$p" $h; done; done
+wait
+i=0; while [ $i -lt $N ]; do cat "$TMP/$i.txt"; i=$((i + 1)); done > "$TMP/all"
+cat "$TMP/all"
+good=$(grep -cE "^(ok|touch)" "$TMP/all")
+[ "$N" -gt 0 ] && [ "$good" = "$N" ] && r=0 || r=1
 rm -rf "$TMP"
-[ $fail = 0 ] && echo "ALL FITS CLEAR" || echo "SOME CHECKS HIT"
+[ $r = 0 ] && echo "ALL FITS CLEAR ($N checks)" || echo "SOME CHECKS HIT ($good of $N clear)"
+exit $r
