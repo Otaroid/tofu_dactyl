@@ -521,6 +521,14 @@ What to know when building:
   | Right | D1 and D0 | The housings hit the power switch and its pins. |
 
   On the right half, also use the **second** GND pin of that row (next to D2), not the first.
+- **Tray screws:** use M2×6. An M2×8 goes through the 4 mm standoff and pushes on the bottom plate. Their heads sit under Dupont plugs (0.7–1.5 mm overlap), so bend the header pins next to them up by about 10° before plugging in. At 30° or more the plugs hit the switch plate. The model and `check_internals.sh` don't include the screws; this was checked separately.
+- **Standoffs and screws, both halves:** the pockets are hexagons 3.25 mm across flats.
+
+  | Where | Pocket depth = standoff | Screw |
+  | :--- | :--- | :--- |
+  | Bottom plate | 12 × 6 mm | M2×6 |
+  | Tray | 4 × 4 mm | M2×6 |
+  | Switch plate | 8 × 4 mm | M2×8 (M2×6 gets only about 1.3 mm of thread at the back inner corner) |
 - **Switches:** mount them with the pins and sockets towards the **front** (the user), as in the photo in section f. The other way round, the back row's sockets hit the plate's rim.
 - **Big thumb key T3:** test-fit its switch and socket first. The model shows a corner of the socket up to about 1 mm into the sloping plate, but the pose of that hole is the least certain one.
 - **Outer column:** a block on the side wall sits next to rows 1 and 2.
