@@ -4,7 +4,7 @@
 // edits the published STLs with booleans. Only three parts change; the case is reused as is:
 //   holder  - TRRS cradle replaced by a cradle for an SS12D00G4 slide switch (power switch).
 //             The switch knob comes out through the old TRRS hole (5.6 mm, wall 1.75 mm).
-//   bottom  - low walls added on top of the bottom plate to locate a 602040 LiPo.
+//   bottom  - low walls added on top of the bottom plate to locate a 603450 LiPo.
 //   plate   - pocket cut under the display window so a nice!view (36 x 14 x 2.9 mm) fits.
 //
 // Every edit is drawn once, in the LEFT half's assembly frame (the frame Left_Case.stl uses).
@@ -26,8 +26,9 @@ STL = "../stl-models/";
 sw_len   = 8.6;   // body along the slide
 sw_thick = 4.0;   // body across the slide (Z here)
 sw_clear = 0.2;   // per side, PETG
-// 602040 LiPo pouch: 6 x 20 x 40 mm; 43 long leaves room for a protection board that sticks out of the cell
-bat = [43, 20, 6];
+// 603450 LiPo pouch: 6 x 34 x 50 mm (52 from some sellers); 53 long leaves a little for the protection board
+// 602040 instead: bat = [43, 20, 6]; bat_c = [265, -49.5];
+bat = [53, 34, 6];
 bat_clear = 0.5;  // per side
 // nice!view: PCB 36 x 14, 2.9 mm thick with the display (nicekeyboards.com/docs/nice-view)
 nv = [36, 14, 2.9];
@@ -38,7 +39,7 @@ trrs_hole = [353.9, 9.6];          // x, z of the 5.6 mm hole in the back wall
 wall_in_y = -33.75;                // inner face of the back wall at port height
 holder_floor = 7.13;               // top of the holder base around the old TRRS cradle
 // Battery spot: left of the back-centre boss (x 290-297), behind the deepest keywell.
-bat_c = [265, -49.5];
+bat_c = [252, -56];   // further right the deepest keywell comes down to 1.6 mm above the battery; here it is 2.8
 bat_wall = 1.2; bat_wall_h = 3;
 // Display: the cover sits in a recess on a plane tilted 7.57 deg; window below it 228.5..258.15 x 12.6 deep.
 module to_oled_frame()   rotate([-7.57,0,0]) translate([0,150.04,-19.17]) children();  // model -> cover-bottom frame

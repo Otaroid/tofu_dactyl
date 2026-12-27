@@ -32,7 +32,7 @@ Meant to be used with palm rests, but a no palm-rest version is included. Compat
 
 - New: `Tofu Dactyl v2 case model files/wireless/tofu_wireless.scad`, an OpenSCAD remix of the published STLs (the Fusion 360 source isn't public).
 - MCU tray: the TRRS cradle is replaced by a cradle for an SS12D00G4 slide switch (power switch). Its knob comes out through the old TRRS hole, so the **case is reused as is**.
-- Bottom plates (all three variants): low walls to locate a 602040 LiPo.
+- Bottom plates (all three variants): low walls to locate a 603450 LiPo.
 - Switch plates (both variants): pocket under the display window for a nice!view.
 - New: ZMK firmware config in `config/` and `build.yaml` at the repo root (the layout ZMK's GitHub build expects) (shield `tofu_dactyl`, pinned to ZMK v0.3) and a GitHub Actions build.
 - STLs in `Tofu Dactyl v2 case model files/stl-models-wireless/`. The STEP and DXF files are still the wired v2.
@@ -87,7 +87,7 @@ Replaces the RP2040 boards, TRRS jacks and TRRS cable above. Everything else (sw
 | Component | Quantity | Notes / Specifications |
 | :--- | :--- | :--- |
 | **nice!nano v2** or a compatible nRF52840 Pro Micro clone | 2 pcs | Pro Micro footprint with a **mid-mount** USB-C (the board is ~3.2 mm thick), so it sits in the same tray and lines up with the case's USB-C hole. Clones sold as "nice!nano 2.0 compatible" (pins labelled 006, 008, 017 … and B+/B− pads next to the USB-C) use the same firmware. |
-| **602040 LiPo battery** | 2 pcs | 3.7 V, about 6 × 20 × 40 mm, ~400–500 mAh, with a protection board. The pocket takes up to 43 mm long including that board. |
+| **603450 LiPo battery** | 2 pcs | 3.7 V, about 6 × 34 × 50 mm, ~1200 mAh, with a protection board. The pocket takes up to 34 mm wide and 53 mm long including that board; measure before ordering or printing, because sellers list 50 to 52 mm. |
 | **SS12D00G4 slide switch** (SPDT, 2.54 mm pins, 4 mm knob) | 2 pcs | Power switch, in the old TRRS hole. |
 | **JST-PH 2.0 plug + socket pairs** | 2 pairs | Optional: lets you unplug the battery when the bottom plate comes off. Check the battery's polarity with a meter; cheap batteries are wired both ways round. |
 | **nice!view** | 2 pcs | Optional, replaces the 0.91″ OLED (an OLED cuts ZMK battery life from weeks to days). 36 × 14 × 2.9 mm. |
@@ -453,7 +453,9 @@ Left half from above, switch plate removed: battery (blue) in its pocket, contro
 - **Controller:** goes in the same place as before. Glue it to the tray components up, with the USB-C at the back wall. The radio antenna is at the end away from the USB-C.
 - **Power switch:** sits in the new cradle, body against the back wall, knob through the old TRRS hole. The wall is 1.75 mm thick there and the hole is 5.6 mm, so the 4 mm knob sticks out about 2 mm and slides inside the round hole. Hot-glue it like the TRRS jack.
 - **nice!view:** power it up and hold it in the window before you glue it. The firmware draws a landscape screen, and only one way round is upright.
-- **Battery:** goes in the pocket on the bottom plate, held with double-sided foam tape. It sits under the back rows, where the switch plate is 13 mm or more above it.
+- **Battery:** goes in the pocket on the bottom plate, held with double-sided foam tape. It sits under the back rows. The nearest switch parts and wiring are only about 2.8 mm above it, so trim solder joints and diode leads there and cover the top of the battery with Kapton tape or thin plastic. Don't squeeze it: if the bottom plate doesn't close easily, move the wires.
+  - To use the smaller 602040 (about 400 mAh) instead, set `bat` and `bat_c` in `wireless/tofu_wireless.scad` to the values in the comment there and run `sh export.sh`.
+  - The key wires that leave the plate above the battery run over it and down in front of the pocket, not between the battery and its walls.
 - **Antenna clearance:** keep metal away from the controller's far end.
   - Don't use brass or aluminium accent strips on the back edge of that half. Styrene or printed strips are fine.
   - Metallic paint (like the satin chrome on the original build) can shorten Bluetooth range. Test the range before painting, or leave the corner over the controller unpainted.
@@ -484,7 +486,7 @@ The two halves differ in which of these pins can take a header and a Dupont plug
 - Row 4 / column 0 is spare.
 - The right half is wired the same way: its column 0 is its outer column.
 
-**Power:** battery + → switch middle pin → one outer switch pin → **B+**. Battery − → **B−**. The nice!nano charges from USB-C (about 100 mA) only while the switch is ON.
+**Power:** battery + → switch middle pin → one outer switch pin → **B+**. Battery − → **B−**. The nice!nano charges from USB-C (about 100 mA, so 12 hours or more for an empty 1200 mAh battery) only while the switch is ON.
 
 > [!Caution]
 > Never short the battery leads. Solder one wire at a time with the battery unplugged.

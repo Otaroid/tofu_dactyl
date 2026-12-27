@@ -11,4 +11,5 @@ r w_floor_iso.png     floor     "--camera=245,-190,120,305,-65,6"
 r w_floor_back.png    floor     "--camera=290,-125,75,330,-50,8"
 r w_inside_section.png section  "--render --camera=500,-95,15,269.5,-95,15" o
 openscad -o "$OUT/w_floor_right.png" -D 'part="floor"' -D 'half="right"' --camera=944,-190,120,884,-65,6 --imgsize=1600,1100 --colorscheme=Tomorrow tofu_internals.scad 2>&1 | grep -E "^(ERROR|WARNING)"
+openscad -o "$OUT/w_wireless_layout_left.png" -D 'part="layout"' --camera=292,-330,430,292,-127,0 --imgsize=1000,1040 --colorscheme=Tomorrow tofu_internals.scad 2>&1 | grep -E "^(ERROR|WARNING)"
 echo done

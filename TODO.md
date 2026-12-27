@@ -8,7 +8,7 @@ Status (2026-12-26): designed and checked in OpenSCAD only, with every bought pa
 | :--- | :--- |
 | Controller | nice!nano v2, or a compatible nRF52840 Pro Micro clone with a mid-mount USB-C (pins labelled 006, 008, 017 …). Both use the ZMK `nice_nano_v2` board. |
 | Topology | Split, left half central, no dongle. A dongle can be added later in firmware only. |
-| Battery | 602040 LiPo per half, in a pocket on the bottom plate, joined by a JST-PH 2.0 plug. |
+| Battery | 603450 LiPo (about 1200 mAh) per half, in a pocket on the bottom plate, joined by a JST-PH 2.0 plug. |
 | Display | nice!view instead of the 0.91″ OLED. |
 | Encoders | Kept (EC11). |
 | Power switch | SS12D00G4 slide switch in the old TRRS hole. The case is unchanged. |
@@ -22,7 +22,8 @@ Status (2026-12-26): designed and checked in OpenSCAD only, with every bought pa
 - [ ] **Controller fit:** the tray pocket is 18.03 × 33.07 mm, open at the USB end, and was made for the RP2040 board. A 33.3 mm nice!nano overhangs the open end by about 0.2 mm, and the wall is 0.67 mm further back, so it should fit. Check that the USB-C plug seats fully in the case hole. The clone's outline is from the listing photo only.
 - [ ] **Switch:** the dimensions are typical for SS12D00G4: body 8.6 × 4 mm, knob 4 mm. Measure yours. If the knob doesn't stick out, or the body doesn't fit the cradle, change `sw_len`, `sw_thick` and `sw_clear` in `wireless/tofu_wireless.scad`. A switch with a longer knob (6 mm) also works.
 - [ ] **nice!view:** the glass outline is about 31.8 × 13.4 mm and the active area about 25.3 × 10.7 mm, which fits in the unchanged 29.6 × 12.6 mm window. Where the glass sits on the 36 × 14 PCB has not been measured, and the pocket is shifted 1 mm toward the inner side to clear a case boss. Check that the whole active area shows through the window; if not, change `nv_dx`.
-- [ ] **Battery and wiring room:** everything fits in the model on one route per wire, but under the deepest key only about 3.5 mm are left between the wiring and the bottom plate. Check with your real connector and wires before screwing the bottom plate on.
+- [ ] **Battery size:** the pocket takes 34 × 53 mm, 6 mm thick. Measure the battery with its protection board before printing the bottom plates.
+- [ ] **Battery and wiring room:** the battery has about 2.8 mm to the nearest switch parts above it; insulate its top. Everything fits in the model on one route per wire, but under the deepest key only about 3.5 mm are left between the wiring and the bottom plate. Check with your real connector and wires before screwing the bottom plate on.
 - [ ] **Header pins:** no Dupont housing fits on D1 (left half) or on D1 and D0 (right half). Solder those wires straight in. The right half also uses the second GND pin.
 - [ ] **T3 socket:** test-fit it first. The model shows it touching the sloping plate by up to about 1 mm.
 - [ ] **nice!view orientation:** the firmware now uses ZMK's built-in landscape screen, because the nice!view shield's own screen is vertical. Check which way round is upright before gluing.

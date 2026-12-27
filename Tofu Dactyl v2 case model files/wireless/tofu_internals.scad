@@ -148,7 +148,8 @@ module power_bits() {
 // and the tray stands on its bosses with 3 mm free under it.
 module power_leads() {
     // battery lead: out of the pocket's back-right gap, over the boss and the harness, into the JST plug
-    wire([[287.3, -41, 5.5], [288.5, -44, 9.5], [305.4, -46.5, 9.5], [305.4, -48, 5.2]], 1.2);
+    bx = bat_c[0] + bat[0] / 2;
+    wire([[bx + 0.8, -41, 5.5], [bx + 2, -44, 9.5], [305.4, -46.5, 9.5], [305.4, -48, 5.2]], 1.2);
     // battery + : JST socket -> under the tray, in front of its left boss -> up its right side -> switch middle pin
     wire([[315.6, -48.5, 4.5], [317, -53, 3.4], [357.5, -53, 3.4], [359.5, -45, 3.4], [359.5, -41.6, 9.6], [353.9, -41.6, 9.6]], 1.2);
     // switch outer pin -> B+ pad (top of the board, USB end, right corner)
@@ -194,16 +195,18 @@ module encoder_leads() wire([enc_pt([0, -7.05, -enc_hole / 2 - enc_drop - enc_bo
 // ---------------- matrix harness: 12-pin Dupont pair + leads ----------------
 harness = [[289, -72, 2.2], [15.2, 28, 5.1]];     // mated 2x6 housings on the floor behind the keywell: plate side front, case side back
 function hp(dx, dy) = [harness[0][0] + dx, harness[0][1] + dy, harness[0][2] + 2.55];
+lead_y = bat_c[1] - bat[1] / 2 - bat_clear - bat_wall - 1.5;     // leads reach the floor in front of the battery pocket
+function drop(e) = e[0] < harness[0][0] && e[1] > lead_y ? [[e[0], lead_y, 10], [e[0], lead_y, 5]] : [[e[0], e[1], 5]];
 module harness_full() {
     translate(harness[0]) cube(harness[1]);
     // column and row leads: from each column's back end / each row's inner end, down in front of the
     // harness and into the plate-side housing
-    // Each lead leaves its column / row bus at a key whose floor spot is free (not over the battery,
-    // tray or harness), drops straight to the floor and runs along it into the plate-side housing.
+    // Each lead leaves its column / row bus at one key, drops to the floor (in front of the battery
+    // pocket if the key is above it) and runs along it into the plate-side housing.
     for (c = [0 : 5]) let(l = keys_in_col(c), i = nearest(l, 1, -85), e = at(i, pad_c), h = 1.27 + 2.54 * c)
-        wire([e, [e[0], e[1], 5], [harness[0][0] + h, -77, 4.5], hp(h, -1)], lead_d);
+        wire([e, each drop(e), [harness[0][0] + h, -77, 4.5], hp(h, -1)], lead_d);
     for (r = [0 : 4]) let(l = [for (i = keys_in_row(r)) if (key_poses[i][0][1] < -62) i], i = nearest(l, 0, 280), e = at(i, dio_k(i)), h = 1.27 + 2.54 * r)
-        wire([e, each e[1] > -64 ? [[e[0], -64, 10], [e[0], -64, 5]] : [[e[0], e[1], 5]], [harness[0][0] + 15.2 - h, -78, 4.5], hp(15.2 - h, -1)], lead_d);
+        wire([e, each drop(e), [harness[0][0] + 15.2 - h, -78, 4.5], hp(15.2 - h, -1)], lead_d);
     // the leads from the case-side housing to the controller's Dupont ends, as two bundles
     wire([hp(7.6, 27.5), [300, -46, 10.5], [310, -55, 11.5], lead_start(0, 8) + [-3, 0, 0]], 3.5);
     wire([hp(7.6, 27.5), [302, -45, 14], [338, -42.5, 14], [364.8, -42.5, 14], [365, -46, 13], [365, -52, 10.5]], 3.5);
@@ -260,6 +263,11 @@ if (part == "inside") {    // no case, no caps, no plate: the internals only
     color("red") power_bits(); color("crimson") power_leads();
     color("cyan") nice_view_full(); color("tomato") { encoder_full(); encoder_leads(); }
     color("dimgray") harness_full();
+}
+
+if (part == "layout") {    // where the bought parts go, seen from above, plate removed
+    color("silver") case_(); color("dimgray") bottom_(); color("orange") { holder_left(); battery_walls(); }
+    color("blue") battery(); color("purple") controller_full(); color("red") { switch_body(); switch_knob(); }
 }
 
 module cut() intersection() { children(); translate([269.5 - 0.4, -170, -5]) cube([0.8, 150, 50]); }
