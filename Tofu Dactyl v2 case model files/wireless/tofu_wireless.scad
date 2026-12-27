@@ -26,9 +26,9 @@ STL = "../stl-models/";
 sw_len   = 8.6;   // body along the slide
 sw_thick = 4.0;   // body across the slide (Z here)
 sw_clear = 0.2;   // per side, PETG
-// 603450 LiPo pouch: 6 x 34 x 50 mm (52 from some sellers); 53 long leaves a little for the protection board
+// 603450 LiPo pouch with protection board: nominal 6 x 34 x 50 mm, but datasheets allow up to 7 x 35 x 53
 // 602040 instead: bat = [43, 20, 6]; bat_c = [265, -49.5];
-bat = [53, 34, 6];
+bat = [53, 35, 7];
 bat_clear = 0.5;  // per side
 // nice!view: PCB 36 x 14, 2.9 mm thick with the display (nicekeyboards.com/docs/nice-view)
 nv = [36, 14, 2.9];
@@ -39,7 +39,7 @@ trrs_hole = [353.9, 9.6];          // x, z of the 5.6 mm hole in the back wall
 wall_in_y = -33.75;                // inner face of the back wall at port height
 holder_floor = 7.13;               // top of the holder base around the old TRRS cradle
 // Battery spot: left of the back-centre boss (x 290-297), behind the deepest keywell.
-bat_c = [252, -56];   // further right the deepest keywell comes down to 1.6 mm above the battery; here it is 2.8
+bat_c = [253, -56.5];   // the spot with the most room above: 1.5 mm over a 7 mm thick battery, 2.5 over a 6 mm one
 bat_wall = 1.2; bat_wall_h = 3;
 // Display: the cover sits in a recess on a plane tilted 7.57 deg; window below it 228.5..258.15 x 12.6 deep.
 module to_oled_frame()   rotate([-7.57,0,0]) translate([0,150.04,-19.17]) children();  // model -> cover-bottom frame
@@ -142,8 +142,7 @@ module switch_knob() translate([trrs_hole[0] - 1, wall_in_y, trrs_hole[1] - 0.75
 module nice_view() {
     from_oled_frame() translate([oled_win_c[0] + nv_dx - nv[0]/2, oled_win_c[1] - nv[1]/2, -oled_ledge - nv[2]]) cube(nv);
 }
-// Room the switches, hot-swap sockets and wiring need under the plate: plate shifted down 5 mm.
-module plate_keepout() translate([0, 0, -5]) import(str(STL, "Left_Switch plate, with encoder.stl"));
+// The battery against the switches, sockets, diodes and wires above it: check_bat_room in tofu_internals.scad.
 
 // Each check is an intersection that must be empty.
 if (part == "check_switch_case")   intersection() { import(str(STL, "Left_Case.stl")); switch_body(); }
@@ -153,7 +152,6 @@ if (part == "check_knob_through")  intersection() { import(str(STL, "Left_Case.s
 if (part == "check_ctrl_holder")   intersection() { holder_left(); controller(); }
 if (part == "check_ctrl_case")     intersection() { import(str(STL, "Left_Case.stl")); controller(); }
 if (part == "check_bat_case")      intersection() { import(str(STL, "Left_Case.stl")); union() { battery(); battery_walls(); } }
-if (part == "check_bat_plate")     intersection() { plate_keepout(); union() { battery(); battery_walls(); } }
 if (part == "check_bat_holder")    intersection() { holder_left(); union() { battery(); battery_walls(); } }
 if (part == "check_nv_plate")      intersection() { plate_left(); nice_view(); }
 if (part == "check_nv_case")       intersection() { import(str(STL, "Left_Case.stl")); nice_view(); }

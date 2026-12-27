@@ -21,7 +21,10 @@ half = "left";                 // left | right (see above)
 mx = half == "right" ? -1 : 1;
 module chir() scale([mx, 1, 1]) children();   // chirality of the bought parts in this frame
 caps = "released";             // released | pressed  (all caps at bottom-out)
-headers = "dupont";            // dupont: right-angle headers + 1-pin Dupont housings (original guide) | wires: soldered direct
+headers = "top";               // right-angle headers + 1-pin Dupont housings, or none:
+                               //   top:   plastic strip lying on the board, pins bent over it (the author's photos e_mcu_tray_prep_*)
+                               //   side:  bent tail in the board, plastic strip beside it (KiCad PinHeader_1xNN_P2.54mm_Horizontal)
+                               //   wires: soldered direct
 
 // ---------------- Kailh Choc v1 (PG1350) + hot-swap socket + 1N4148 ----------------
 // Local frame: origin = hole centre on the plate's top face, Z = plate normal, Y = towards the back row.
@@ -102,17 +105,19 @@ module row_wires() for (r = [0 : 4]) wire([for (i = by_x(keys_in_row(r))) at(i, 
 nn_x = [330.55, 348.35]; nn_y = [-67.47, -34.17];   // 17.8 x 33.3 (0.7 x 1.3 in)
 nn_pcb_z = holder_floor + 1.1;     // PCB underside
 pin_x = [331.98, 346.91];          // pin rows (tray slots)
-function pin_y(k) = nn_y[1] - 2.2 - 2.54 * k;   // k = 0 at the USB end
+// 13 holes a side, centred on the board's length. The first one at the USB end is B- (D1 row) or B+ (RAW row);
+// D1 and RAW are the second, 3.95 from the USB edge (published nice!nano / SuperMini footprints: 3.8 to 4.1).
+function pin_y(k) = nn_y[1] - 1.41 - 2.54 * (k + 1);   // k = 0: D1 / RAW; k = -1: battery pads
 // Pins used (wiring table). "D1 row": D1 D0 GND GND D2 D3 D4 D5 D6 D7 D8 D9; "RAW row": RAW GND RST VCC D21 D20 D19 D18 D15 D14.
 // Side 0 is the low-x side here: the D1 row on the left half, the RAW row on the right half.
 d1_side = half == "right" ? 1 : 0;
-pins_d1  = half == "right" ? [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11];
+pins_d1  = [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11];
 pins_raw = [3, 4, 5, 6, 7, 8, 9];
 function pins(side) = side == d1_side ? pins_d1 : pins_raw;
 // No header or Dupont housing on these: the wire is soldered straight into the board.
-//   left half:  D1 - a housing hits the back wall, which is thicker left of the tray
-//   right half: D1, D0 - housings hit the power switch and its pins (use the second GND pin for the same reason)
-direct_d1 = half == "right" ? [0, 1] : [0];
+//   both halves: D1 - a housing hits the back wall by 0.8
+//   headers = "side", right half: D0 too - it sits low enough there to hit the power switch's pins
+direct_d1 = headers == "side" && half == "right" ? [0, 1] : [0];
 function direct(side, k) = side == d1_side && len(search(k, direct_d1)) > 0;
 module controller_full() {
     translate([nn_x[0], nn_y[0], nn_pcb_z]) cube([nn_x[1] - nn_x[0], 33.3, 1.0]);
@@ -121,19 +126,23 @@ module controller_full() {
 }
 // Right-angle header + 1-pin Dupont housing per used pin, pointing out sideways.
 dupont_len = 14.5;
-function hbase(side, k) = [pin_x[side] + (side == 0 ? -1.27 : 1.27), pin_y(k), nn_pcb_z + 1.0 + 1.27];
-module headers_full() {
-    for (side = [0, 1], k = pins(side)) if (!direct(side, k)) {
-        x = pin_x[side]; s = side == 0 ? -1 : 1;
-        if (headers == "dupont") {
-            translate([x - 1.27, pin_y(k) - 1.27, nn_pcb_z + 1.0]) cube([2.54, 2.54, 2.5]);     // header plastic
-            translate(hbase(side, k) + [side == 0 ? -dupont_len : 0, -1.22, -1.27]) cube([dupont_len, 2.44, 2.54]);   // 2.44 wide so they read apart
-        } else
-            wire([[x, pin_y(k), nn_pcb_z + 1.0], [x + s * 2, pin_y(k), nn_pcb_z + 2.5]], lead_d);
-    }
+strip_x = headers == "side" ? 1.5 : -1.27;     // plastic strip, outwards from the hole
+plug_x  = headers == "side" ? 4.04 : 1.27;     // where the housing starts
+plug_z  = headers == "side" ? 1.27 : 3.6;      // pin axis above the board
+function hbase(side, k) = [pin_x[side] + (side == 0 ? -1 : 1) * plug_x, pin_y(k), nn_pcb_z + 1.0 + plug_z];
+module plug(side, k) {
+    s = side == 0 ? -1 : 1;
+    translate([pin_x[side] + (s < 0 ? -strip_x - 2.54 : strip_x), pin_y(k) - 1.27, nn_pcb_z + 1.0]) cube([2.54, 2.54, 2.5]);   // strip
+    translate(hbase(side, k) + [side == 0 ? -dupont_len : 0, -1.22, -1.27]) cube([dupont_len, 2.44, 2.54]);   // housing, 2.44 wide so they read apart
 }
+module headers_full() for (side = [0, 1], k = pins(side)) if (!direct(side, k)) {
+    if (headers == "wires") wire([[pin_x[side], pin_y(k), nn_pcb_z + 1.0], lead_start(side, k)], lead_d); else plug(side, k);
+}
+// The two M2 screws that hold the tray, pan or cap heads.
+tray_screws = [[322.32, -47.07], [355.99, -62.82]];
+module tray_screw_heads() for (p = tray_screws) translate([p[0], p[1], 8.68]) cylinder(d = 4, h = 1.6, $fn = 24);
 function lead_start(side, k) = direct(side, k) ? [pin_x[side], pin_y(k), nn_pcb_z + 1.5]
-    : headers == "dupont" ? hbase(side, k) + dupont_len * [side == 0 ? -1 : 1, 0, 0]
+    : headers != "wires" ? hbase(side, k) + dupont_len * [side == 0 ? -1 : 1, 0, 0]
     : [pin_x[side] + (side == 0 ? -2 : 2), pin_y(k), nn_pcb_z + 2.5];
 
 // ---------------- power: battery, switch, JST, leads ----------------
@@ -152,10 +161,11 @@ module power_leads() {
     wire([[bx + 0.8, -41, 5.5], [bx + 2, -44, 9.5], [305.4, -46.5, 9.5], [305.4, -48, 5.2]], 1.2);
     // battery + : JST socket -> under the tray, in front of its left boss -> up its right side -> switch middle pin
     wire([[315.6, -48.5, 4.5], [317, -53, 3.4], [357.5, -53, 3.4], [359.5, -45, 3.4], [359.5, -41.6, 9.6], [353.9, -41.6, 9.6]], 1.2);
-    // switch outer pin -> B+ pad (top of the board, USB end, right corner)
-    wire([[351.36, -41.6, 9.6], [349.6, -40.5, 13], [347.4, -34.6, 13], [346.6, -34.5, nn_pcb_z + 1.6]], 1.2);
-    // battery - : JST socket -> up and over the left header row -> B- pad (USB end, left corner)
-    wire([[315.2, -47, 7.0], [314.8, -44, 13], [334.2, -42, 13], [334.2, -34.5, 13], [332.3, -34.5, nn_pcb_z + 1.6]], 1.2);
+    // to the battery pad at the switch's corner (first hole, USB end), under the plugs. That pad is B+ on the left half
+    // and B- on the right one, where the switch's lead to B+ takes the other route, over the plugs.
+    wire([[351.36, -41.6, 9.6], [349.3, -41.6, 10.2], [349.3, -39, 10.6], [348.8, -38, 12.6], [346.91, pin_y(-1), 12.4], [346.91, pin_y(-1), nn_pcb_z + 1.6]], 1.2);
+    // the other battery lead: JST socket -> up and over the plugs -> battery pad at the other corner
+    wire([[315.2, -47, 7.0], [314.8, -44, 16], [334.2, -42, 16], [334.2, -37, 13], [331.98, pin_y(-1), nn_pcb_z + 1.6]], 1.2);
 }
 module usb_plug() translate([339.57 - 6.2, -30.65 + 0.2, 8.73 - 3.25]) cube([12.4, 22, 6.5]);   // cable overmould, outside
 
@@ -166,10 +176,10 @@ module nice_view_full() {
     // beside the JST on the left half, along the far side wall on the right half. CS (D1) crosses on its own.
     if (d1_side == 0) {
         wire([from_oled_world([260, 6.1, -4.5]), [262, -138, 4], [262, -81, 4], [313.5, -81, 4], [313.5, -60, 6], lead_start(0, 5) + [-3, -1, 0]], 3.0);
-        wire([[315, -50, 12], [318, -46, 13.2], [331.98, -40, 13.2], lead_start(0, 0) + [0, 0, 3.5], lead_start(0, 0)], wire_d);
+        wire([[314.6, -50, 12], [314.6, -47, 16], [331.98, -40, 16], lead_start(0, 0) + [0, 0, 3.5], lead_start(0, 0)], wire_d);
     } else {
         wire([from_oled_world([260, 6.1, -4.5]), [262, -138, 4], [262, -81, 4], [364, -81, 4], [364.9, -69, 9], [364.9, -60, 10.5]], 3.0);
-        wire([[364.9, -58, 12], [360, -50, 13.2], [346.91, -41, 13.2], lead_start(1, 0) + [0, 0, 3.5], lead_start(1, 0)], wire_d);
+        wire([[364.9, -58, 12], [364.9, -50, 16], [346.91, -40, 16], lead_start(1, 0) + [0, 0, 3.5], lead_start(1, 0)], wire_d);
     }
 }
 function from_oled_world(v) = let(m = [[1, 0, 0, 0], [0, 1, 0, -150.04], [0, 0, 1, 19.17], [0, 0, 0, 1]]
@@ -190,7 +200,7 @@ module encoder_full() multmatrix(eframe()) {
 }
 function enc_pt(v) = let(r = eframe() * [v[0], v[1], v[2], 1]) [r[0], r[1], r[2]];
 module encoder_leads() wire([enc_pt([0, -7.05, -enc_hole / 2 - enc_drop - enc_body[2] - 4.7]), [234, -62, 11], [245, -52, 10], [287, -47, 10], [304, -44.5, 11],
-    each d1_side == 0 ? [lead_start(0, 1) + [-3, -0.6, 0.5]] : [[308, -43, 15], [346.91, -42, 15], lead_start(1, 1) + [0, 0, 1]]], 2.0);
+    each d1_side == 0 ? [lead_start(0, 1) + [-3, -0.6, 0.5]] : [[308, -43, 16], [364.8, -43, 16], lead_start(1, 1) + [2, 0, 0]]], 2.0);
 
 // ---------------- matrix harness: 12-pin Dupont pair + leads ----------------
 harness = [[289, -72, 2.2], [15.2, 28, 5.1]];     // mated 2x6 housings on the floor behind the keywell: plate side front, case side back
@@ -209,7 +219,7 @@ module harness_full() {
         wire([e, each drop(e), [harness[0][0] + 15.2 - h, -78, 4.5], hp(15.2 - h, -1)], lead_d);
     // the leads from the case-side housing to the controller's Dupont ends, as two bundles
     wire([hp(7.6, 27.5), [300, -46, 10.5], [310, -55, 11.5], lead_start(0, 8) + [-3, 0, 0]], 3.5);
-    wire([hp(7.6, 27.5), [302, -45, 14], [338, -42.5, 14], [364.8, -42.5, 14], [365, -46, 13], [365, -52, 10.5]], 3.5);
+    wire([hp(7.6, 27.5), [302, -45, 16.5], [338, -44, 16.5], [364.8, -44, 16.5], [365, -47, 14], [365, -52, 10.5]], 3.5);
 }
 // ---------------- the assembly ----------------
 module switches()   for (i = [0 : NK - 1]) at_key(i) choc();
@@ -301,7 +311,10 @@ if (part == "check_encoder_plate") intersection() { encoder_full(); plate_left()
 if (part == "check_encoder_case")  intersection() { encoder_full(); union() { case_(); switches(); } }
 if (part == "check_nv_switches")   intersection() { nice_view(); union() { switches(); sockets(); diodes(); column_wires(); row_wires(); encoder_full(); } }
 if (part == "check_ctrl_parts")    intersection() { union() { controller_full(); headers_full(); } union() { case_(); plate_left(); power_bits(); battery(); battery_walls(); under_plate(); } }
+if (part == "check_screws")        intersection() { tray_screw_heads(); union() { case_(); plate_left(); controller_full(); headers_full(); power_bits(); under_plate(); } }
 if (part == "check_ctrl_tray")     intersection() { union() { controller_full(); headers_full(); } holder_left(); }
+// the battery, already at its datasheet maximum, 1.2 higher (tape, uneven floor, some swelling); the leads over it can move
+if (part == "check_bat_room")      intersection() { translate([0, 0, 1.2]) battery(); union() { case_(); plate_left(); switches(); under_plate(); encoder_full(); harness_full_rigid(); holder_left(); } }
 if (part == "check_harness")       intersection() { harness_full_rigid(); union() { case_(); plate_left(); bottom_(); under_plate(); battery(); battery_walls(); holder_left(); encoder_full(); } }
 if (part == "check_leads_case")    intersection() { union() { power_leads(); encoder_leads(); harness_leads(); nv_leads(); } union() { case_(); plate_left(); bottom_(); } }
 // leads vs rigid parts; a lead's own end (into the JST, a pad, a pin or the encoder) is a joint, not a clash

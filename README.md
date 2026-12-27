@@ -87,11 +87,12 @@ Replaces the RP2040 boards, TRRS jacks and TRRS cable above. Everything else (sw
 | Component | Quantity | Notes / Specifications |
 | :--- | :--- | :--- |
 | **nice!nano v2** or a compatible nRF52840 Pro Micro clone | 2 pcs | Pro Micro footprint with a **mid-mount** USB-C (the board is ~3.2 mm thick), so it sits in the same tray and lines up with the case's USB-C hole. Clones sold as "nice!nano 2.0 compatible" (pins labelled 006, 008, 017 … and B+/B− pads next to the USB-C) use the same firmware. |
-| **603450 LiPo battery** | 2 pcs | 3.7 V, about 6 × 34 × 50 mm, ~1200 mAh, with a protection board. The pocket takes up to 34 mm wide and 53 mm long including that board; measure before ordering or printing, because sellers list 50 to 52 mm. |
+| **603450 LiPo battery** | 2 pcs | 3.7 V, nominally 6 × 34 × 50 mm, ~1000–1200 mAh, with a protection board. The pocket takes the datasheet maximum for a protected 603450 pack: 35 × 53 mm and 7 mm thick, board included. Measure yours before printing. |
 | **SS12D00G4 slide switch** (SPDT, 2.54 mm pins, 4 mm knob) | 2 pcs | Power switch, in the old TRRS hole. |
 | **JST-PH 2.0 plug + socket pairs** | 2 pairs | Optional: lets you unplug the battery when the bottom plate comes off. Check the battery's polarity with a meter; cheap batteries are wired both ways round. |
 | **nice!view** | 2 pcs | Optional, replaces the 0.91″ OLED (an OLED cuts ZMK battery life from weeks to days). 36 × 14 × 2.9 mm. |
 | **Female pin header, 5 pins**, or short wires | 2 pcs | For the nice!view. |
+| **Right-angle headers** | as before | Buy the kind with short straight pins on one side and long bent pins on the other, so the plastic strip lies on the board (photos in section e). See [fit check](#fit-check-both-halves-modelled) for the other kind. |
 
 </details>
 
@@ -453,7 +454,7 @@ Left half from above, switch plate removed: battery (blue) in its pocket, contro
 - **Controller:** goes in the same place as before. Glue it to the tray components up, with the USB-C at the back wall. The radio antenna is at the end away from the USB-C.
 - **Power switch:** sits in the new cradle, body against the back wall, knob through the old TRRS hole. The wall is 1.75 mm thick there and the hole is 5.6 mm, so the 4 mm knob sticks out about 2 mm and slides inside the round hole. Hot-glue it like the TRRS jack.
 - **nice!view:** power it up and hold it in the window before you glue it. The firmware draws a landscape screen, and only one way round is upright.
-- **Battery:** goes in the pocket on the bottom plate, held with double-sided foam tape. It sits under the back rows. The nearest switch parts and wiring are only about 2.8 mm above it, so trim solder joints and diode leads there and cover the top of the battery with Kapton tape or thin plastic. Don't squeeze it: if the bottom plate doesn't close easily, move the wires.
+- **Battery:** goes in the pocket on the bottom plate, held with double-sided foam tape. It sits under the back rows. The nearest switch parts and wiring are only about 2.5 mm above a 6 mm thick battery (1.5 mm above a 7 mm one), so trim solder joints and diode leads there and cover the top of the battery with Kapton tape or thin plastic. Don't squeeze it: if the bottom plate doesn't close easily, move the wires.
   - To use the smaller 602040 (about 400 mAh) instead, set `bat` and `bat_c` in `wireless/tofu_wireless.scad` to the values in the comment there and run `sh export.sh`.
   - The key wires that leave the plate above the battery run over it and down in front of the pocket, not between the battery and its walls.
 - **Antenna clearance:** keep metal away from the controller's far end.
@@ -473,7 +474,9 @@ The matrix wiring from [section f](#f-wiring-the-columns-and-rows-with-a-detacha
 | nice!view CS / MOSI(DAT) / SCK(CLK) | D1 / D2 / D3 | 006 / 017 / 020 |
 | nice!view VCC / GND | VCC / GND | VCC / GND |
 
-The two halves differ in which of these pins can take a header and a Dupont plug: see [fit check](#fit-check-both-halves-modelled).
+D1 gets no header and no plug, on either half: see [fit check](#fit-check-both-halves-modelled).
+
+Counting from the USB-C end, the **first** hole on each side is a battery pad (B− above D1, B+ above RAW). D1 and RAW are the second holes.
 
 **Matrix positions.**
 - Rows 0–3 take columns 0–5. Row 0 / column 0 is empty, because the encoder sits there.
@@ -509,21 +512,16 @@ Right half, what sits on the floor:
 
 `wireless/tofu_internals.scad` models what goes inside each half: 28 Choc v1 switches with sockets, diodes and keycaps, the matrix wires, the EC11 encoder and knob, the nice!nano with its headers and Dupont housings, the 2 × 6 connector, battery, JST plug, slide switch, nice!view, and one route for every lead. Switch and encoder positions are read off the switch-plate STL by `wireless/tools/key_poses.py`.
 
-The printed parts of the right half are mirror images, but **the bought parts are not**, so the two halves are wired differently at the controller. The model checks each half on its own (`half="left"` or `"right"`).
+The printed parts of the right half are mirror images, but **the bought parts are not**: on the left half the switch is next to B+, on the right half next to B−, so the right half's lead from the switch to B+ crosses over the board. Put the switch in the **+** lead on both. The model checks each half on its own (`half="left"` or `"right"`).
 
-- `sh check_internals.sh` runs 49 intersection checks. Each comes out empty, or as faces touching (under 1 mm³ in all).
+- `sh check_internals.sh` runs 52 intersection checks. Each comes out empty, or as faces touching (under 1 mm³ in all).
 - `sh render_internals.sh` redraws the pictures.
 
 What to know when building:
-- **Pins without a Dupont housing:** solder these wires straight into the board, with no header pin there.
-
-  | Half | Pins | Why |
-  | :--- | :--- | :--- |
-  | Left | D1 | The housing hits the back wall by about 0.6 mm. |
-  | Right | D1 and D0 | The housings hit the power switch and its pins. |
-
-  On the right half, also use the **second** GND pin of that row (next to D2), not the first.
-- **Tray screws:** use M2×6. An M2×8 goes through the 4 mm standoff and pushes on the bottom plate. Their heads sit under Dupont plugs (0.7–1.5 mm overlap), so bend the header pins next to them up by about 10° before plugging in. At 30° or more the plugs hit the switch plate. The model and `check_internals.sh` don't include the screws; this was checked separately.
+- **Pin headers:** solder them with the plastic strip lying **on top of the board** and the pins bent over it, as in the photos in section e. Leave D1 out: its plug would hit the back wall by 0.8 mm. Solder that wire straight into the board. Every other pin the wiring uses takes a plug, on both halves.
+  - On the left half the D9 plug just touches the wiring of the key above it. Press it down a little.
+  - With the other kind of header (strip **beside** the board, `headers="side"` in the model) the plugs sit about 2 mm lower and hit more: on the right half solder D0 straight in too, and bend the pins next to the two tray screws up by about 10°.
+- **Tray screws:** use M2×6. An M2×8 goes through the 4 mm standoff and pushes on the bottom plate.
 - **Standoffs and screws, both halves:** the pockets are hexagons 3.25 mm across flats.
 
   | Where | Pocket depth = standoff | Screw |
@@ -569,7 +567,14 @@ Once flashed, **ADJUST** (hold LOWER + RAISE) has:
 - `&bootloader`
 - `&sys_reset`
 
-With those on the keymap, the board needs no reset hole.
+`&bootloader` and `&sys_reset` only act on the half whose key you press, so they are on both halves:
+
+| | Left half | Right half |
+| :--- | :--- | :--- |
+| `&bootloader` | Q | Backspace |
+| `&sys_reset` | A | ' |
+
+With those on the keymap, the board needs no reset hole. The keys only work once that half has been flashed, so do the first flash of each half **before closing the case**.
 
 ## VIAL firmware (WIP)
 I *might share my uf2 files and source code if i get the time to clean it up. But for context I pretty much based my handwiring matrix and rp2040 vial firmware on the [Sofle](https://github.com/josefadamcik/SofleKeyboard) keyboard’s firmware. 
