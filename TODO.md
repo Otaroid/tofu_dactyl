@@ -1,6 +1,6 @@
 # TODO: wireless version
 
-Status (2026-12-27): designed and checked in OpenSCAD only, with every bought part and wire modelled in both halves (`wireless/tofu_internals.scad`, `sh check_internals.sh`: 52 checks clear). The firmware builds in GitHub Actions. Nothing has been printed, wired or flashed.
+Status (2026-12-28): designed and checked in OpenSCAD only, with every bought part and wire modelled in both halves (`wireless/tofu_internals.scad`, `sh check_internals.sh`: 58 checks clear). The firmware builds in GitHub Actions. Nothing has been printed, wired or flashed.
 
 ## Decisions
 
@@ -25,7 +25,9 @@ Status (2026-12-27): designed and checked in OpenSCAD only, with every bought pa
 - [ ] **Battery size:** the pocket takes 35 × 53 mm, 7 mm thick (the datasheet maximum of a protected 603450). Measure the battery with its protection board before printing the bottom plates.
 - [ ] **Battery and wiring room:** a 6 mm thick battery has about 2.5 mm to the nearest switch parts above it, a 7 mm one 1.5 mm; insulate its top. Everything fits in the model on one route per wire, but under the deepest key only about 3.5 mm are left between the wiring and the bottom plate. Check with your real connector and wires before screwing the bottom plate on.
 - [ ] **Header pins:** D1 takes no plug on either half; solder that wire straight in. This assumes headers with the plastic strip on top of the board, as in the author's photos. Check which kind you received.
-- [ ] **T3 socket:** test-fit it first. The model shows it touching the sloping plate by up to about 1 mm.
+- [ ] **T3 socket:** test-fit it before gluing the switch. The model clears only with the switch a quarter turn round and the socket towards the inner side wall; the author's photo has the socket towards T2.
+- [ ] **Row 4 columns:** the firmware follows the author's photo (column 0 goes to the extra key under column 2, and so on; table in the README). Test the five row 4 keys of each half with a key tester before closing the case.
+- [ ] **Shorts:** before plugging in the controller, check with a meter that no row wire is connected to a column wire.
 - [ ] **nice!view orientation:** the firmware now uses ZMK's built-in landscape screen, because the nice!view shield's own screen is vertical. Check which way round is upright before gluing.
 - [ ] **Keycaps:** Choc-size caps (17.5 × 16.5 mm) clear in the model. MX-spaced 18 × 18 mm caps touch at their top edges where the columns curve. T3 takes a 1.25u cap.
 - [x] **Firmware build:** green in GitHub Actions on the fork (ZMK v0.3; the warnings left are harmless).

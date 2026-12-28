@@ -480,14 +480,20 @@ Counting from the USB-C end, the **first** hole on each side is a battery pad (B
 
 **Matrix positions.**
 - Rows 0–3 take columns 0–5. Row 0 / column 0 is empty, because the encoder sits there.
-- Row 4 holds:
-  - column 2: the extra key under column 2
-  - column 3: the extra key under column 3
-  - column 4: thumb key T1
-  - column 5: thumb key T2
-  - column 1: the big innermost thumb key T3
-- Row 4 / column 0 is spare.
+- Row 4 is wired as in the photo in section f: each column wire runs on to the row 4 key **two places further in**.
+
+  | Column wire | Row 4 key |
+  | :--- | :--- |
+  | 0 (outer) | the extra key under column 2 |
+  | 1 | the extra key under column 3 |
+  | 2 | thumb key T1 |
+  | 3 | thumb key T2 |
+  | 4 | the big innermost thumb key T3 |
+  | 5 (inner) | none |
 - The right half is wired the same way: its column 0 is its outer column.
+
+> [!Caution]
+> **Keep the insulation on the column wires between the keys** (the yellow sleeves in the photo). The row wires are the diodes' bare legs and cross every column. If the two touch, a whole row and column short together. Strip a column wire only at the solder pads.
 
 **Power:** battery + → switch middle pin → one outer switch pin → **B+**. Battery − → **B−**. The nice!nano charges from USB-C (about 100 mA, so 12 hours or more for an empty 1200 mAh battery) only while the switch is ON.
 
@@ -510,11 +516,11 @@ Right half, what sits on the floor:
 
 <img width="600" alt="section through the third column" src="doc%20images/w_inside_section.png" />
 
-`wireless/tofu_internals.scad` models what goes inside each half: 28 Choc v1 switches with sockets, diodes and keycaps, the matrix wires, the EC11 encoder and knob, the nice!nano with its headers and Dupont housings, the 2 × 6 connector, battery, JST plug, slide switch, nice!view, and one route for every lead. Switch and encoder positions are read off the switch-plate STL by `wireless/tools/key_poses.py`.
+`wireless/tofu_internals.scad` models what goes inside each half: 28 Choc switches with sockets, diodes and keycaps, the matrix wires, the EC11 encoder and knob, the nice!nano with its headers and Dupont housings, the 2 × 6 connector, battery, JST plug, slide switch, nice!view, and one route for every lead. Switch and encoder positions are read off the switch-plate STL by `wireless/tools/key_poses.py`.
 
 The printed parts of the right half are mirror images, but **the bought parts are not**: on the left half the switch is next to B+, on the right half next to B−, so the right half's lead from the switch to B+ crosses over the board. Put the switch in the **+** lead on both. The model checks each half on its own (`half="left"` or `"right"`).
 
-- `sh check_internals.sh` runs 52 intersection checks. Each comes out empty, or as faces touching (under 1 mm³ in all).
+- `sh check_internals.sh` runs 58 intersection checks. Each comes out empty, or as faces touching (under 1 mm³ in all).
 - `sh render_internals.sh` redraws the pictures.
 
 What to know when building:
@@ -530,7 +536,12 @@ What to know when building:
   | Tray | 4 × 4 mm | M2×6 |
   | Switch plate | 8 × 4 mm | M2×8 (M2×6 gets only about 1.3 mm of thread at the back inner corner) |
 - **Switches:** mount them with the pins and sockets towards the **front** (the user), as in the photo in section f. The other way round, the back row's sockets hit the plate's rim.
-- **Big thumb key T3:** test-fit its switch and socket first. The model shows a corner of the socket up to about 1 mm into the sloping plate, but the pose of that hole is the least certain one.
+- **Choc v1 or v2:** both fit and use the same PG1350 sockets, wiring and firmware. Buy keycaps that match: v1 caps have two prongs, v2 caps have an MX-style cross and must be low-profile. The holes are about 13.85 mm, a little tighter than the 13.95 mm recommended for v2, so v2 switches go in snugly.
+- **Big thumb key T3:** turn its switch a quarter turn, and test-fit it with its socket before gluing.
+  - In the model, only the socket pointing at the **inner side wall** clears the sloping plate.
+  - The author's photo has it pointing the other way, at T2. In the model that puts it into the plate, but the pose of this hole is the least certain one. Use whichever way sits flat.
+- **Row wires:** run them behind the switches, as in the photo in section f. Closer than about 3.4 mm behind a switch's centre they hit its pegs. The row 4 diodes point to the front, so that wire runs along the front edge.
+- **Right half, extra key under column 2:** lean its diode towards the middle of the key, away from the nice!view board.
 - **Outer column:** a block on the side wall sits next to rows 1 and 2.
   - Left half: bend the column wire inwards there.
   - Right half: point row 2's diode to the front.
@@ -541,7 +552,7 @@ What to know when building:
 - **Putting the tray in:** from above, **before the switch plate goes in**. The case's screw bosses block it from below. Lower it about 20 mm in front of its spot, stop about 1.5 mm above its seat, slide it back so the switch knob goes into the round hole, then let it down.
 - **Encoder:** the body sits about 0.2 mm below the plate, whose underside dips at the front of the hole. The nut takes this up.
 
-**Limits:** bought parts are simple shapes at typical sizes, wires have one route each and aren't checked against each other, and T3's socket is left out of the socket check.
+**Limits:** bought parts are simple shapes at typical sizes, and wires have one route each. Insulated leads aren't checked against each other. The bare row wires are checked against the column wires, the switch pegs and the plate.
 
 ### Firmware
 
