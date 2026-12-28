@@ -520,7 +520,7 @@ Right half, what sits on the floor:
 
 The printed parts of the right half are mirror images, but **the bought parts are not**: on the left half the switch is next to B+, on the right half next to B−, so the right half's lead from the switch to B+ crosses over the board. Put the switch in the **+** lead on both. The model checks each half on its own (`half="left"` or `"right"`).
 
-- `sh check_internals.sh` runs 58 intersection checks. Each comes out empty, or as faces touching (under 1 mm³ in all).
+- `sh check_internals.sh` runs 60 intersection checks. Each comes out empty, or as faces touching (under 1 mm³ in all).
 - `sh render_internals.sh` redraws the pictures.
 
 What to know when building:
@@ -552,7 +552,7 @@ What to know when building:
 - **Putting the tray in:** from above, **before the switch plate goes in**. The case's screw bosses block it from below. Lower it about 20 mm in front of its spot, stop about 1.5 mm above its seat, slide it back so the switch knob goes into the round hole, then let it down.
 - **Encoder:** the body sits about 0.2 mm below the plate, whose underside dips at the front of the hole. The nut takes this up.
 
-**Limits:** bought parts are simple shapes at typical sizes, and wires have one route each. Insulated leads aren't checked against each other. The bare row wires are checked against the column wires, the switch pegs and the plate.
+**Limits:** bought parts are simple shapes at typical sizes, and wires have one route each. The matrix wires are checked against each other, the switch pegs and the plate; the leads to the controller aren't checked against each other.
 
 ### Firmware
 

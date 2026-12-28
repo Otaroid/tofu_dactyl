@@ -106,7 +106,8 @@ function by_x(l) = len(l) <= 1 ? l : let(p = l[0], rest = [for (k = [1 : len(l) 
 // Column wires are sleeved between the keys (sleeve_d), because the bare row wires cross them.
 // Left half: column 0's wire bends inwards between rows 1 and 2, round a block on the side wall.
 sleeve_d = 1.6;
-module column_wires() for (c = [0 : 5]) {
+module column_wires() for (c = [0 : 5]) column_wire(c);
+module column_wire(c) {
     l = by_y([for (i = keys_in_col(c)) if (rc[i][0] < 4) i]);
     for (k = [0 : len(l) - 2]) sleeved(mx > 0 && l[k] == 0 && l[k + 1] == 1 ? [at(0, pad_c), at(0, [-4, -8, pad_c[2]]), at(1, [-4, 8, pad_c[2]]), at(1, pad_c)] : [at(l[k], pad_c), at(l[k + 1], pad_c)]);
     t = [for (i = keys_in_col(c)) if (rc[i][0] == 4) i];
@@ -119,13 +120,14 @@ module sleeved(p) {
 }
 // From each column's bottom key to its row-4 key, past the keys in between, as in the photos. The right half's
 // column pads are on the other side of the keys, so there the wire also passes behind its row-4 key.
-function behind(i) = let(z = i == 21 ? -7.8 : -6.4) [at(i, [-9, 9.5, z]), at(i, [9, 9.5, z])];     // T1 (21): under the socket of the key behind it
+// Two wires share the space behind some keys: the one ending there takes the lane next to the switch.
+function behind(i, near = 0) = let(z = i == 21 ? -7.8 : -6.4) [at(i, [-9, 9.5 - 1.8 * near, z]), at(i, [9, 9.5 - 1.8 * near, z])];     // T1 (21): under the socket of the key behind it
 thumb_mid = [[at(2, [-9, -8, -8.2]), at(2, [-6, -11, -8.6]), at(2, [8, -11, -7.8]), at(6, [-9, -11, -7.8]), at(6, [9, -11, -5.5])],
-             [at(6, [-8.8, -9.8, -6]), at(6, [9.5, -9.5, -6.5]), each behind(11)], [at(10, [-8.8, -9.8, -5.5]), each behind(16)],
-             [at(15, [-8.8, -9.8, -5.5]), each behind(21)], [at(20, [-8.8, -9.8, -5.5]), each behind(26)]];
-thumb_right = [[at(2, [9, -9.3, -7.6]), at(6, [-9, -11, -7.6]), at(6, [9, -11, -5.5]), each behind(11)],
-               [at(6, [9, -9.5, -5.5]), each behind(11), each behind(16)], [at(10, [9, -9.5, -5.5]), each behind(16), each behind(21)],
-               [at(15, [9, -9.5, -5.5]), each behind(21), each behind(26)], [at(20, [9, -9.5, -5.5]), each behind(26), at(27, [9.5, 9.5, -6])]];
+             [at(6, [-8.8, -9.8, -6]), at(6, [9.5, -9, -6]), each behind(11)], [at(10, [-8.8, -8.6, -4.3]), each behind(16)],
+             [at(15, [-8.8, -8.6, -4.3]), each behind(21, 1)], [at(20, [-8.8, -9.2, -3.7]), at(20, [8, -9.6, -3.5]), each behind(26)]];
+thumb_right = [[at(2, [9, -9.3, -7.6]), at(6, [-9, -11, -7.6]), at(6, [10.8, -11.3, -7.8]), at(11, [-7.2, 7.7, -7.8]), at(11, [9, 7.7, -6.4])],
+               [at(6, [9, -9, -5]), each behind(11), each behind(16, 1)], [at(10, [9, -8.3, -4.1]), each behind(16), each behind(21, 1)],
+               [at(15, [9, -8.6, -4.3]), each behind(21), each behind(26, 1)], [at(20, [9, -8.4, -4.2]), each behind(26), at(27, [9.5, 9.5, -6])]];
 thumb_run = [for (c = [0 : 4]) mx < 0 ? thumb_right[c] : [each thumb_mid[c], each c == 4 ? [at(27, [9, 9.5, -6]), at(27, [-9, 9.5, -6])] : []]];
 // Row wires: the diodes' own legs, bare, over the sleeved columns.
 row_d = 0.6; row_over = -5.8;
@@ -345,6 +347,7 @@ if (part == "check_switch_plate")  intersection() { switches(); plate_left(); } 
 if (part == "check_socket_plate")  intersection() { union() { sockets(); diodes(); } plate_left(); }
 if (part == "check_wires_plate")   intersection() { union() { column_wires(); row_wires(); } plate_left(); }
 if (part == "check_wires_pegs")    intersection() { union() { column_wires(); row_wires(); } pegs(); }
+if (part == "check_columns")       for (a = [0 : 4], b = [a + 1 : 5]) intersection() { column_wire(a); column_wire(b); }     // two wires need the room of two
 if (part == "check_row_column")    intersection() { column_wires(); row_wires(); }     // a touch here is a short circuit
 if (part == "check_under_case")    intersection() { under_plate(); union() { case_(); bottom_(); } }
 if (part == "check_under_inside")  intersection() { under_plate(); rigid_inside(); }

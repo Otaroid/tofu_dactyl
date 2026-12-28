@@ -1,6 +1,6 @@
 # TODO: wireless version
 
-Status (2026-12-28): designed and checked in OpenSCAD only, with every bought part and wire modelled in both halves (`wireless/tofu_internals.scad`, `sh check_internals.sh`: 58 checks clear). The firmware builds in GitHub Actions. Nothing has been printed, wired or flashed.
+Status (2026-12-28): designed and checked in OpenSCAD only, with every bought part and wire modelled in both halves (`wireless/tofu_internals.scad`, `sh check_internals.sh`: 60 checks clear). The firmware builds in GitHub Actions. Nothing has been printed, wired or flashed.
 
 ## Decisions
 
